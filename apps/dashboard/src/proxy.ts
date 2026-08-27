@@ -68,7 +68,17 @@ export function proxy(req: NextRequest) {
   const productView = req.cookies.get(PRODUCT_VIEW_COOKIE)?.value;
   if (productView) requestHeaders.set(PRODUCT_VIEW_HEADER, productView);
 
-  return NextResponse.next({ request: { headers: requestHeaders } });
+  const response = NextResponse.next({ request: { headers: requestHeaders } });
+
+  // Signed-out entry pages render the same shell for everyone, so let the
+  // browser reuse them for a short window instead of re-fetching the document
+  // on every visit. Private (browser-only) and short enough that an auth-mode
+  // change propagates within a minute.
+  if (!hasCookie && isPublic && req.method === "GET") {
+    response.headers.set("Cache-Control", "private, max-age=60, must-revalidate");
+  }
+
+  return response;
 }
 
 export const config = {
