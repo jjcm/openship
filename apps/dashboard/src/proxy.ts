@@ -73,9 +73,9 @@ export function proxy(req: NextRequest) {
   // Signed-out entry pages render the same shell for everyone, so let the
   // browser reuse them for a short window instead of re-fetching the document
   // on every visit. Private (browser-only) and short enough that an auth-mode
-  // change propagates within a minute.
+  // change propagates within five minutes.
   if (!hasCookie && isPublic && req.method === "GET") {
-    response.headers.set("Cache-Control", "private, max-age=60, must-revalidate");
+    response.headers.set("Cache-Control", "private, max-age=300, must-revalidate");
   }
 
   return response;
