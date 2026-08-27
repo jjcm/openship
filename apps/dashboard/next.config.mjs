@@ -25,6 +25,15 @@ const nextConfig = {
   turbopack: {
     root: path.resolve(__dirname, "../.."),
   },
+  webpack(config, { isServer, dev }) {
+    // Merge small shared chunks: the entry route otherwise fans out into many
+    // sub-20KB requests, each paying scheduling and connection overhead on the
+    // boot path.
+    if (!isServer && !dev && config.optimization?.splitChunks) {
+      config.optimization.splitChunks.minSize = 60_000;
+    }
+    return config;
+  },
   async rewrites() {
     if (!API_PROXY) return [];
     return {
